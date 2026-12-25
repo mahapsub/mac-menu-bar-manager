@@ -2,7 +2,7 @@
 
 ## What this is
 
-A native macOS menu-bar utility inspired by Bartender. It uses a variable-width status item to create a managed group of other status items without Accessibility automation.
+A native macOS menu-bar utility inspired by Bartender. It uses a variable-width status item to create a managed group of other status items, and Accessibility APIs to list and activate hidden items from a dropdown.
 
 ## Commands
 
@@ -13,6 +13,7 @@ A native macOS menu-bar utility inspired by Bartender. It uses a variable-width 
 ## Architecture
 
 - `Sources/MenuBarManager/StatusBarController.swift`: creates the manager handle and variable-width managed zone.
+- `Sources/MenuBarManager/MenuBarExtrasController.swift`: reads hidden items through Accessibility and shows them in a dropdown.
 - `Sources/MenuBarManager/App.swift`: AppKit lifecycle, popover, and SwiftUI instructions.
 
 ## Gotchas
