@@ -16,9 +16,17 @@ struct MenuBarManagerApp {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let statusBar = StatusBarController()
+    private let menuBarExtras = MenuBarExtrasController()
     private let popover = NSPopover()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        menuBarExtras.attach(to: statusBar)
+        statusBar.onItemsWillHide = { [weak self] in
+            self?.menuBarExtras.captureVisibleItems()
+        }
+        statusBar.onHiddenItemsRequested = { [weak self] in
+            self?.showHiddenItemsMenu()
+        }
         statusBar.onSettingsRequested = { [weak self] in
             self?.showPopover()
         }
@@ -42,6 +50,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.becomeKey()
         }
+    }
+
+    private func showHiddenItemsMenu() {
+        menuBarExtras.showMenu(relativeTo: statusBar.button)
     }
 }
 
@@ -91,14 +103,14 @@ struct MenuBarManagerView: View {
     private var stateSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: statusBar.isCollapsed ? "eye.slash.fill" : "eye.fill")
+                Image(systemName: statusBar.isCollapsed ? "list.bullet" : "eye.fill")
                     .foregroundStyle(statusBar.isCollapsed ? .orange : .green)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(statusBar.isCollapsed ? "Selected items are hidden" : "Selected items are visible")
                         .font(.subheadline.weight(.semibold))
                     Text(statusBar.isCollapsed
-                        ? "The icons to the left of this app are tucked away."
+                        ? "The icons stay hidden and appear in a dropdown when you click the chevron."
                         : "The icons in the managed section are currently shown.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -108,11 +120,15 @@ struct MenuBarManagerView: View {
             }
 
             Button {
-                statusBar.toggleHiddenItems()
+                if statusBar.isCollapsed {
+                    statusBar.showHiddenItemsMenu()
+                } else {
+                    statusBar.hideSelectedItems()
+                }
             } label: {
                 Label(
-                    statusBar.isCollapsed ? "Show hidden items" : "Hide selected items",
-                    systemImage: statusBar.isCollapsed ? "eye" : "eye.slash"
+                    statusBar.isCollapsed ? "Show hidden items in dropdown" : "Hide selected items",
+                    systemImage: statusBar.isCollapsed ? "list.bullet" : "eye.slash"
                 )
                 .frame(maxWidth: .infinity)
             }
@@ -138,11 +154,11 @@ struct MenuBarManagerView: View {
             )
             instruction(
                 number: "3",
-                title: "Click the chevrons",
-                detail: "Click the Menu Bar Manager icon to hide or show that group."
+                title: "Click the chevron",
+                detail: "Click the Menu Bar Manager icon to hide the group and open it from a dropdown."
             )
 
-            Text("Right-click the Menu Bar Manager icon to reopen these instructions.")
+            Text("Right-click the Menu Bar Manager icon to reopen these instructions. The first dropdown use requires Accessibility access so the app can read and activate other apps’ menu-bar items.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -172,7 +188,7 @@ struct MenuBarManagerView: View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.shield")
                 .foregroundStyle(.green)
-            Text("Uses macOS status-bar layout; no Accessibility permission is required.")
+            Text("Uses macOS status-bar layout. Accessibility access is only used to list and activate hidden items in the dropdown.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

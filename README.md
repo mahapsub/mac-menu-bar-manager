@@ -6,10 +6,11 @@ A native macOS menu-bar utility for hiding and showing a chosen group of menu-ba
 
 - Menu-bar-only macOS app powered by AppKit and SwiftUI.
 - Clickable show/hide handle in the system menu bar.
-- Managed zone: icons to the left of the handle are hidden when collapsed and shown when expanded.
+- Managed zone: icons to the left of the handle are hidden when collapsed.
+- Dropdown that lists hidden items and activates the one you choose.
 - Command-drag instructions for choosing individual icons.
 - Right-click popover with the current state and instructions.
-- No Accessibility permission or helper process.
+- No helper process. Hiding icons needs no special permission; the dropdown needs Accessibility access to list and activate other apps' menu-bar items.
 
 The app uses the same layout-based approach as lightweight menu-bar managers: a variable-width status item pushes the managed group off-screen when collapsed. Individual selection is done by arranging icons around the manager handle with Command-drag; macOS does not provide a general public API to reparent arbitrary third-party status items.
 
@@ -32,7 +33,7 @@ The app bundle is written to `.build/MenuBarManager.app`.
 
 1. Launch the app and find its chevron handle in the top-right menu bar.
 2. Hold Command and drag icons you want to manage to the left of the handle.
-3. Click the handle to hide or show that group.
+3. Click the handle to hide that group. Click it again to open the hidden items in a dropdown, and grant Accessibility access when asked.
 4. Drag an icon to the right of the handle when it should remain visible.
 5. Right-click the handle to reopen the instructions.
 

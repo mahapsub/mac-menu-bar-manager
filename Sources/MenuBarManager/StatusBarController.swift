@@ -9,6 +9,8 @@ final class StatusBarController: NSObject, ObservableObject {
     private let separatorItem: NSStatusItem
     private let expandedLength: CGFloat = 18
 
+    var onItemsWillHide: (() -> Void)?
+    var onHiddenItemsRequested: (() -> Void)?
     var onSettingsRequested: (() -> Void)?
 
     var button: NSStatusBarButton? {
@@ -35,7 +37,32 @@ final class StatusBarController: NSObject, ObservableObject {
     }
 
     func toggleHiddenItems() {
-        setCollapsed(!isCollapsed)
+        if isCollapsed {
+            onHiddenItemsRequested?()
+        } else {
+            hideSelectedItems()
+        }
+    }
+
+    func hideSelectedItems() {
+        guard !isCollapsed else {
+            return
+        }
+
+        onItemsWillHide?()
+        setCollapsed(true)
+    }
+
+    func showSelectedItemsForInteraction() {
+        setCollapsed(false)
+    }
+
+    func restoreHiddenItems() {
+        setCollapsed(true)
+    }
+
+    func showHiddenItemsMenu() {
+        onHiddenItemsRequested?()
     }
 
     private func configureToggleItem() {
@@ -67,16 +94,16 @@ final class StatusBarController: NSObject, ObservableObject {
     }
 
     private func updateToggleButton() {
-        let symbolName = isCollapsed ? "chevron.left" : "chevron.right"
+        let symbolName = isCollapsed ? "chevron.down" : "chevron.left"
         toggleItem.button?.image = NSImage(
             systemSymbolName: symbolName,
             accessibilityDescription: isCollapsed
-                ? "Show hidden menu-bar items"
+                ? "Show hidden menu-bar items in a dropdown"
                 : "Hide selected menu-bar items"
         )
         toggleItem.button?.image?.isTemplate = true
         toggleItem.button?.toolTip = isCollapsed
-            ? "Show hidden menu-bar items"
+            ? "Show hidden menu-bar items in a dropdown"
             : "Hide selected menu-bar items"
     }
 
